@@ -1,151 +1,109 @@
 import React from 'react';
-import { Github, Globe, ExternalLink } from 'lucide-react';
-import { RELEASE_INFO } from '../data/releaseData';
+import { Github, ExternalLink } from 'lucide-react';
 
-export default function Footer({ t, release }) {
+export default function Footer({ t, rustRelease }) {
   return (
-    <footer className="relative bg-base-950 border-t border-white/10 pt-16 pb-12 overflow-hidden text-slate-400 font-sans text-xs">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-12">
-          {/* Col 1: Brand & Description */}
-          <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-cyan to-sky-purple p-[1.5px]">
-                <div className="w-full h-full bg-base-900 rounded-[10px] flex items-center justify-center font-mono font-black text-xs text-sky-cyan">
-                  MCW
-                </div>
-              </div>
-              <span className="font-extrabold text-base text-white tracking-wide">
-                MCW Launcher
-              </span>
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-base-800 text-sky-cyan border border-white/5">
-                {release?.version || RELEASE_INFO.version}
+    <footer className="bg-black py-10 text-xs text-slate-400">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+          <div className="md:col-span-6 space-y-3">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/mcw_launcher.png"
+                alt=""
+                className="w-7 h-7 rounded-lg border border-surface-border bg-surface-panel p-0.5"
+              />
+              <span className="font-bold text-sm text-white">MCW Launcher</span>
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-surface-panel border border-surface-border text-violet-300">
+                {rustRelease.version}
               </span>
             </div>
-            <p className="text-slate-400 text-xs leading-relaxed max-w-sm">
-              {t.footer.brand_desc}
-            </p>
-            <div className="flex items-center gap-3 pt-2">
+            <p className="text-slate-400 leading-relaxed max-w-md">{t.footer.desc}</p>
+            <div className="flex items-center gap-2 pt-1">
+              <a
+                href="https://github.com/mahiru7229/mcw-launcher-rust"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-1.5 rounded-lg mcw-card text-slate-300 hover:text-white flex items-center gap-1.5 font-mono"
+              >
+                <Github className="w-3.5 h-3.5" />
+                <span>Rust Repo</span>
+              </a>
               <a
                 href="https://github.com/mahiru7229/mcw-launcher"
                 target="_blank"
                 rel="noreferrer"
-                className="p-2 rounded-lg bg-base-900 hover:bg-base-850 text-slate-300 hover:text-white border border-white/5 transition-all"
-                title="GitHub"
+                className="px-3 py-1.5 rounded-lg mcw-card text-slate-300 hover:text-white flex items-center gap-1.5 font-mono"
               >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href="https://mahiru7229.github.io/"
-                target="_blank"
-                rel="noreferrer"
-                className="p-2 rounded-lg bg-base-900 hover:bg-base-850 text-slate-300 hover:text-white border border-white/5 transition-all"
-                title="Author Website"
-              >
-                <Globe className="w-4 h-4" />
+                <Github className="w-3.5 h-3.5" />
+                <span>Python Repo</span>
               </a>
             </div>
           </div>
 
-          {/* Col 2: Navigation Links */}
-          <div className="md:col-span-3 space-y-3">
-            <h4 className="text-white font-bold text-xs uppercase tracking-wider font-mono">
-              {t.footer.quick_links}
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <a href="#features" className="hover:text-white transition-colors">
-                  {t.nav.features}
-                </a>
-              </li>
-              <li>
-                <a href="#compatibility" className="hover:text-white transition-colors">
-                  {t.nav.compatibility}
-                </a>
-              </li>
-              <li>
-                <a href="#download" className="hover:text-white transition-colors">
-                  {t.nav.download}
-                </a>
-              </li>
-              <li>
-                <a href="#faq" className="hover:text-white transition-colors">
-                  {t.nav.faq}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 3: Resources & Docs */}
-          <div className="md:col-span-4 space-y-3">
-            <h4 className="text-white font-bold text-xs uppercase tracking-wider font-mono">
-              {t.footer.resources}
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href="https://github.com/mahiru7229/mcw-launcher/blob/main/README.md"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors flex items-center gap-1.5"
-                >
-                  <span>{t.footer.doc_guide}</span>
-                  <ExternalLink className="w-3 h-3 text-slate-500" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/mahiru7229/mcw-launcher/releases"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors flex items-center gap-1.5"
-                >
-                  <span>{t.footer.all_releases}</span>
-                  <ExternalLink className="w-3 h-3 text-slate-500" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/mahiru7229/mcw-launcher/issues"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors flex items-center gap-1.5"
-                >
-                  <span>{t.footer.report_bug}</span>
-                  <ExternalLink className="w-3 h-3 text-slate-500" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://mahiru7229.github.io/mcw_core/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors flex items-center gap-1.5"
-                >
-                  <span>MCW Core API Portal</span>
-                  <ExternalLink className="w-3 h-3 text-slate-500" />
-                </a>
-              </li>
-            </ul>
+          <div className="md:col-span-6 md:flex md:justify-end">
+            <div className="space-y-2">
+              <h4 className="font-mono text-[11px] uppercase tracking-wider text-white font-semibold">
+                {t.footer.links}
+              </h4>
+              <ul className="space-y-1.5">
+                <li>
+                  <a
+                    href="https://github.com/mahiru7229/mcw-launcher-rust/releases"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-white inline-flex items-center gap-1"
+                  >
+                    <span>{t.footer.releases}</span>
+                    <ExternalLink className="w-3 h-3 text-slate-500" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/mahiru7229/mcw-launcher/releases"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-white inline-flex items-center gap-1"
+                  >
+                    <span>{t.footer.pythonReleases}</span>
+                    <ExternalLink className="w-3 h-3 text-slate-500" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://mcw-download.pages.dev/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-white inline-flex items-center gap-1"
+                  >
+                    <span>{t.footer.cdnHub}</span>
+                    <ExternalLink className="w-3 h-3 text-slate-500" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/mahiru7229/mcw-launcher-rust/issues"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-white inline-flex items-center gap-1"
+                  >
+                    <span>{t.footer.issues}</span>
+                    <ExternalLink className="w-3 h-3 text-slate-500" />
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Legal Disclaimer Box */}
-        <div className="p-4 rounded-xl bg-base-900/60 border border-white/5 mb-8 text-[11px] leading-relaxed text-slate-400">
-          <strong className="text-white block mb-1 font-mono uppercase">
-            {t.footer.disclaimer_title}
-          </strong>
-          {t.footer.disclaimer}
+        <div className="p-3.5 rounded-xl mcw-panel text-[11px] text-slate-400">
+          <strong className="text-slate-200 font-mono uppercase mr-2">{t.footer.disclaimerTitle}:</strong>
+          <span>{t.footer.disclaimer}</span>
         </div>
 
-        {/* Bottom Credits */}
-        <div className="pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-400 text-[11px]">
-          <div>
-            © 2026 MCW Launcher. {t.footer.rights}
-          </div>
-          <div className="flex items-center gap-1">
-            <span>{t.footer.author}</span>
-          </div>
+        <div className="pt-4 border-t border-surface-border flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 font-mono">
+          <span>&copy; 2026 MCW Launcher</span>
+          <span>{t.footer.rights}</span>
         </div>
       </div>
     </footer>

@@ -1,54 +1,40 @@
 import React, { useState } from 'react';
-import { HelpCircle, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 export default function Faq({ t }) {
   const [openIndex, setOpenIndex] = useState(0);
 
-  const toggle = (idx) => {
-    setOpenIndex(openIndex === idx ? null : idx);
-  };
-
   return (
-    <section id="faq" className="relative py-20 overflow-hidden">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-pink/10 text-sky-pink text-xs font-mono font-semibold mb-3 border border-sky-pink/20">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>{t.faq.tag}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4 font-sans">
+    <section id="faq" className="py-16 border-b border-surface-border">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+        <div className="text-center max-w-xl mx-auto space-y-2">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-violet-400 font-semibold">
+            {t.faq.tag}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             {t.faq.title}
           </h2>
-          <p className="text-sm sm:text-base text-slate-400 font-sans">
-            {t.faq.subtitle}
-          </p>
+          <p className="text-sm text-slate-400">{t.faq.subtitle}</p>
         </div>
 
-        {/* Accordion List */}
         <div className="space-y-3">
           {t.faq.items.map((item, idx) => {
             const isOpen = openIndex === idx;
-
             return (
-              <div
-                key={idx}
-                className="glass-panel rounded-2xl border border-white/5 overflow-hidden transition-all duration-200"
-              >
+              <div key={idx} className="mcw-panel rounded-2xl overflow-hidden">
                 <button
-                  onClick={() => toggle(idx)}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 hover:bg-surface-elevated/40 transition-colors"
                 >
-                  <span className="text-base sm:text-lg font-bold text-white font-sans">
-                    {item.q}
-                  </span>
-                  <div className={`p-1.5 rounded-lg bg-base-900 border border-white/10 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-sky-cyan' : ''}`}>
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
+                  <span className="text-sm sm:text-base font-semibold text-white">{item.q}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                      isOpen ? 'rotate-180 text-violet-400' : ''
+                    }`}
+                  />
                 </button>
-
                 {isOpen && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-sm sm:text-base text-slate-300 font-sans leading-relaxed border-t border-white/5 pt-4">
+                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-3 border-t border-surface-border text-xs sm:text-sm text-slate-300 leading-relaxed">
                     {item.a}
                   </div>
                 )}

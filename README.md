@@ -1,42 +1,16 @@
-# MCW Launcher Web Portal
+# MCW Launcher Web Portal (`mcw-web`)
 
-Trang web portal thế hệ mới của **MCW Launcher**, được thiết kế theo phong cách **Neo-Cyber Obsidian & Holographic HUD**, tối ưu hoá triển khai tự động qua **Cloudflare Pages**.
+Cổng tải xuống và giới thiệu chính thức cho **MCW Launcher**, thiết kế tối giản đồng bộ giao diện tối **MCW Launcher: Rust Edition** (`#000000` canvas, `#0D1117` surface, accent `#7C3AED`).
 
-## Tính Năng Nổi Bật
+## Tính năng chính
+- **Ưu tiên bản Rust Edition (Chính)**: Tự nhận diện Windows (`mcw-launcher-windows-x64.zip`) / Linux (`mcw-launcher-linux-x64.tar.gz`), hỗ trợ chọn kênh Stable / RC & Beta, tải trực tiếp qua `mcw-download.pages.dev` kèm GitHub Mirror và `SHA256SUMS.txt`.
+- **Giữ bản Python Legacy (Phụ)**: Cung cấp tùy chọn tải bản Python (`mahiru7229/mcw-launcher`) gọn nhẹ ở mục phụ bên dưới kèm hướng dẫn chuyển dữ liệu an toàn sang Rust Edition.
+- **Đồng bộ Manifest tự động**: Nạp dữ liệu từ `https://mcw-download.pages.dev/releases/catalog.json` với fallback trực tiếp về GitHub Releases API.
 
-- **Interactive Hologram 3D Canvas**: Khối lập phương holographic xoay chuyển theo tương tác chuột người dùng.
-- **Left-Dock Navigation HUD**: Thanh điều hướng bên trái phong cách cyberpunk anime, tinh gọn và mượt mà.
-- **Smart Download Matrix**: Tự động nhận diện hệ điều hành (Windows / Linux) và chuyển đổi linh hoạt giữa **Server VN (Tốc độ cao)** và **Server Quốc tế**.
-- **Developer Hub**: Trình xem code mẫu Python cho thư viện headless `mcw-core` với nút copy nhanh.
-- **Song ngữ thông minh**: Chuyển đổi mượt mà giữa Tiếng Việt (VI) và Tiếng Anh (EN).
-
-## Cấu Hình Triển Khai Trên Cloudflare Pages
-
-Khi kết nối repository này với Cloudflare Pages:
-
-| Cấu hình | Giá trị |
-|---|---|
-| **Framework preset** | `Vite` |
-| **Build command** | `npm run build` |
-| **Build output directory** | `dist` |
-| **Node.js Version** | `>= 18` |
-
-Cloudflare Pages sẽ tự động cài đặt `npm dependencies`, biên dịch và phân phối lên mạng lưới toàn cầu chỉ trong vài giây.
-
-## Chạy Thử Nghiệm Tại Local
+## Phát triển & Build
 
 ```bash
-# Cài đặt dependencies
 npm install
-
-# Khởi chạy server phát triển
 npm run dev
-
-# Biên dịch sản phẩm
 npm run build
 ```
-
-## Bản Quyền & Giấy Phép
-
-Phát hành theo giấy phép [MIT License](LICENSE).
-Minecraft là thương hiệu đã đăng ký của Mojang Studios / Microsoft Corporation.

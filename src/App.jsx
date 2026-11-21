@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import AtmosphereCanvas from './components/AtmosphereCanvas';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import Features from './components/Features';
-import Compatibility from './components/Compatibility';
-import Performance from './components/Performance';
 import DownloadSection from './components/DownloadSection';
+import Features from './components/Features';
+import Performance from './components/Performance';
 import Faq from './components/Faq';
 import Footer from './components/Footer';
 import { I18N } from './data/releaseData';
@@ -14,46 +12,49 @@ import { useReleaseData } from './data/useReleaseData';
 export default function App() {
   const [lang, setLang] = useState('vi');
   const t = I18N[lang] || I18N.vi;
-  const { release, stableRelease, betaRelease, channel, setChannel, loading } = useReleaseData();
+  const {
+    rustRelease,
+    rustStable,
+    rustPre,
+    rustChannel,
+    setRustChannel,
+    pythonRelease,
+    loading,
+  } = useReleaseData();
 
   return (
-    <div className="min-h-screen bg-base-950 text-slate-100 flex flex-col font-sans selection:bg-sky-cyan/30 selection:text-sky-cyan relative">
-      {/* Anime Sky & Voxel Atmosphere Canvas */}
-      <AtmosphereCanvas />
+    <div className="min-h-screen bg-black text-slate-100 flex flex-col font-sans selection:bg-violet-600/35 selection:text-white">
+      <Navbar
+        lang={lang}
+        setLang={setLang}
+        t={t}
+        rustRelease={rustRelease}
+        rustChannel={rustChannel}
+      />
 
-      {/* Modern Top Navigation Bar */}
-      <Navbar lang={lang} setLang={setLang} t={t} release={release} channel={channel} />
-
-      {/* Main Content Stream */}
-      <main className="flex-grow relative z-10">
+      <main className="flex-grow">
         <Hero
-          lang={lang}
           t={t}
-          release={release}
-          stableRelease={stableRelease}
-          betaRelease={betaRelease}
-          channel={channel}
-          setChannel={setChannel}
+          rustRelease={rustRelease}
+          rustChannel={rustChannel}
+          loading={loading}
+        />
+        <DownloadSection
+          t={t}
+          rustRelease={rustRelease}
+          rustStable={rustStable}
+          rustPre={rustPre}
+          rustChannel={rustChannel}
+          setRustChannel={setRustChannel}
+          pythonRelease={pythonRelease}
           loading={loading}
         />
         <Features t={t} />
-        <Compatibility t={t} />
         <Performance t={t} />
-        <DownloadSection
-          lang={lang}
-          t={t}
-          release={release}
-          stableRelease={stableRelease}
-          betaRelease={betaRelease}
-          channel={channel}
-          setChannel={setChannel}
-          loading={loading}
-        />
         <Faq t={t} />
       </main>
 
-      {/* Legal Footer & Credits */}
-      <Footer lang={lang} t={t} release={release} />
+      <Footer t={t} rustRelease={rustRelease} />
     </div>
   );
 }

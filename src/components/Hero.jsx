@@ -1,131 +1,172 @@
-import React from 'react';
-import { Download, ArrowRight, ShieldCheck, Box, Cpu, Zap } from 'lucide-react';
-import { RELEASE_INFO } from '../data/releaseData';
+import React, { useMemo } from 'react';
+import { Download, Play, Settings, FolderOpen, Plus } from 'lucide-react';
 
-export default function Hero({ t, stableRelease, betaRelease, channel, setChannel, loading }) {
-  const stableVer = stableRelease?.version || RELEASE_INFO.version;
-  const betaVer = betaRelease?.version || null;
-  const isBetaActive = channel === 'beta' && Boolean(betaRelease);
+export default function Hero({ t, rustRelease, rustChannel, loading }) {
+  const isLinux = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    const ua = (navigator.userAgent || '').toLowerCase();
+    return ua.includes('linux') && !ua.includes('android');
+  }, []);
+
+  const primaryPkg = isLinux ? rustRelease.linux : rustRelease.windows;
+  const primaryLabel = isLinux ? t.hero.downloadLinux : t.hero.downloadWin;
+  const secondaryPkg = isLinux ? rustRelease.windows : rustRelease.linux;
+  const secondaryLabel = isLinux ? t.hero.altOsWin : t.hero.altOsLinux;
 
   return (
-    <section className="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
-      {/* Background Soft Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-sky-purple/10 blur-[140px] pointer-events-none rounded-full" />
-      <div className="absolute top-1/3 left-1/4 w-[400px] h-[300px] bg-sky-cyan/10 blur-[130px] pointer-events-none rounded-full" />
-      <div className="absolute top-1/3 right-1/4 w-[400px] h-[300px] bg-sky-pink/10 blur-[130px] pointer-events-none rounded-full" />
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        {/* Release Pill Badge */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-base-900/90 border border-white/10 shadow-[0_0_20px_rgba(114,216,255,0.15)] mb-8 backdrop-blur-md">
-          <span className="flex h-2 w-2 relative">
-            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${loading ? 'bg-sky-cyan' : isBetaActive ? 'bg-amber-400' : 'bg-sky-emerald'} opacity-75`}></span>
-            <span className={`relative inline-flex rounded-full h-2 w-2 ${loading ? 'bg-sky-cyan' : isBetaActive ? 'bg-amber-400' : 'bg-sky-emerald'}`}></span>
-          </span>
-          <span className="text-xs font-mono font-medium text-slate-200">
-            {loading
-              ? t.hero.checking_badge
-              : isBetaActive
-                ? `${betaVer} (${t.hero.beta_badge_suffix})`
-                : `${stableVer} (${t.hero.stable_badge_suffix})`}
-          </span>
-          <span className="text-[11px] font-mono text-sky-cyan font-semibold">
-            • Asia Edge CDN
-          </span>
-        </div>
-
-        {/* Headline */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight font-sans leading-[1.1] mb-6">
-          <span className="block text-white">Your World.</span>
-          <span className="text-gradient-sky block mt-1">Your Way.</span>
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-lg sm:text-xl font-medium text-slate-300 max-w-2xl mx-auto mb-4 font-sans">
-          {t.hero.subtitle}
-        </p>
-
-        {/* Description */}
-        <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed font-sans">
-          {t.hero.desc}
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-12">
-          {loading ? (
-            <div className="px-6 py-3.5 rounded-xl font-mono text-xs text-slate-400 bg-base-900/60 border border-white/5 flex items-center justify-center gap-2">
-              <div className="w-3.5 h-3.5 border-2 border-sky-cyan border-t-transparent rounded-full animate-spin" />
-              <span>{t.hero.checking_badge}</span>
+    <section className="pt-12 pb-16 sm:pt-16 sm:pb-20 border-b border-surface-border">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* Left Hero Copy + Direct Download */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full mcw-panel text-xs font-mono">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  rustChannel === 'pre' ? 'bg-amber-400' : 'bg-brand-emerald'
+                }`}
+              />
+              <span className="text-slate-200">{t.hero.badge}</span>
+              <span className="text-violet-300 font-semibold">{rustRelease.version}</span>
             </div>
-          ) : (
-            <>
-              {/* Main Button: Download Latest Stable */}
+
+            <div className="space-y-3">
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.12]">
+                {t.hero.titlePrefix}{' '}
+                <span className="text-violet-400">{t.hero.titleHighlight}</span>
+              </h1>
+              <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+                {t.hero.subtitle}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href="#download"
-                onClick={() => setChannel && setChannel('stable')}
-                className="w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-sm tracking-wide bg-gradient-to-r from-sky-cyan via-sky-purple to-sky-pink text-base-950 hover:shadow-[0_0_35px_rgba(114,216,255,0.5)] transition-all duration-300 flex items-center justify-center gap-2.5 transform hover:-translate-y-0.5"
+                href={primaryPkg.cdnUrl}
+                className="px-5 py-3 rounded-xl bg-brand-violet hover:bg-brand-violetSoft text-white font-semibold text-sm flex items-center gap-2 transition-colors"
               >
-                <Download className="w-4 h-4 text-base-950 stroke-[2.5]" />
-                <span>{t.hero.btn_download} ({stableVer})</span>
+                <Download className="w-4 h-4" />
+                <span>{primaryLabel}</span>
+                <span className="font-mono text-xs text-violet-200">({primaryPkg.size})</span>
               </a>
 
-              {/* Option Button: Download Newer Beta only when available */}
-              {betaRelease && betaVer && (
-                <a
-                  href="#download"
-                  onClick={() => setChannel && setChannel('beta')}
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm tracking-wide bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 border border-amber-400/30 hover:border-amber-400/50 hover:shadow-[0_0_25px_rgba(251,191,36,0.25)] transition-all duration-300 flex items-center justify-center gap-2 transform hover:-translate-y-0.5"
-                >
-                  <span>{t.hero.btn_beta} ({betaVer})</span>
-                </a>
+              <a
+                href={secondaryPkg.cdnUrl}
+                className="px-4 py-3 rounded-xl mcw-card text-slate-200 hover:text-white font-medium text-sm transition-colors"
+              >
+                {secondaryLabel} ({secondaryPkg.size})
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <a
+                href="#python-legacy"
+                className="text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1"
+              >
+                <span>{t.hero.legacyLink}</span>
+              </a>
+              {loading && (
+                <span className="font-mono text-slate-500">{t.hero.loading}</span>
               )}
-            </>
-          )}
-
-          {/* Explore Button */}
-          <a
-            href="#features"
-            className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-semibold text-sm tracking-wide bg-base-900/80 hover:bg-base-800 text-slate-200 border border-white/10 hover:border-sky-cyan/40 transition-all duration-300 flex items-center justify-center gap-2"
-          >
-            <span>{t.hero.btn_explore}</span>
-            <ArrowRight className="w-4 h-4 text-slate-400" />
-          </a>
-        </div>
-
-        {/* OS Support Note */}
-        <div className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 mb-14">
-          <ShieldCheck className="w-4 h-4 text-sky-emerald" />
-          <span>{t.hero.os_support}</span>
-        </div>
-
-        {/* 3 Value Pillars */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left">
-          <div className="glass-panel p-4 rounded-xl flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-sky-emerald/10 text-sky-emerald border border-sky-emerald/20">
-              <Zap className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white font-mono">Native & GPU Caching</div>
-              <div className="text-xs text-slate-400">{t.hero.pillar_gpu_sub}</div>
             </div>
           </div>
 
-          <div className="glass-panel p-4 rounded-xl flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-sky-cyan/10 text-sky-cyan border border-sky-cyan/20">
-              <Box className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white font-mono">100% Instance Isolation</div>
-              <div className="text-xs text-slate-400">{t.hero.pillar_iso_sub}</div>
-            </div>
-          </div>
+          {/* Right Minimal Launcher UI Preview matching Rust Edition v2.2 */}
+          <div className="lg:col-span-6">
+            <div className="mcw-panel rounded-2xl overflow-hidden shadow-2xl">
+              {/* Simulated Title Bar + Top Bar */}
+              <div className="px-4 py-2.5 border-b border-surface-border bg-black flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/mcw_launcher.png"
+                    alt=""
+                    className="w-6 h-6 rounded-md border border-surface-border bg-surface-panel p-0.5"
+                  />
+                  <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400">
+                    <span className="w-5 h-5 rounded-full mcw-card flex items-center justify-center">&lt;</span>
+                    <span className="w-5 h-5 rounded-full mcw-card flex items-center justify-center">&gt;</span>
+                  </div>
+                  <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-surface-panel border border-surface-border text-[11px]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-brand-violet text-white font-semibold">
+                      Home
+                    </span>
+                    <span className="px-2 py-0.5 text-slate-400">Mod &amp; Modpacks</span>
+                    <span className="px-2 py-0.5 text-slate-400 hidden sm:inline">Versions</span>
+                    <span className="px-2 py-0.5 text-slate-400 hidden sm:inline">Logs</span>
+                  </div>
+                </div>
+                <span className="font-mono text-[10px] text-slate-500">{rustRelease.version}</span>
+              </div>
 
-          <div className="glass-panel p-4 rounded-xl flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-sky-purple/10 text-sky-purple border border-sky-purple/20">
-              <Cpu className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white font-mono">Auto Java 8/17/21</div>
-              <div className="text-xs text-slate-400">{t.hero.pillar_java_sub}</div>
+              {/* Simulated Workspace Body */}
+              <div className="flex min-h-[250px] bg-black">
+                {/* Left Instance Rail */}
+                <div className="w-12 border-r border-surface-border bg-surface-panel/70 py-3 flex flex-col items-center justify-between">
+                  <div className="space-y-2.5">
+                    <div className="w-8 h-8 rounded-xl mcw-card flex items-center justify-center text-slate-300">
+                      <Plus className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="w-8 h-8 rounded-xl bg-brand-violet/25 border border-brand-violet flex items-center justify-center font-mono text-xs font-bold text-white">
+                      F
+                    </div>
+                    <div className="w-8 h-8 rounded-xl mcw-card flex items-center justify-center font-mono text-xs text-slate-400">
+                      1
+                    </div>
+                  </div>
+                  <div className="w-8 h-8 rounded-xl mcw-card flex items-center justify-center text-slate-400">
+                    <Settings className="w-3.5 h-3.5" />
+                  </div>
+                </div>
+
+                {/* Instance Detail Area */}
+                <div className="flex-1 p-5 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-lg font-bold text-white">Fabric Survival</div>
+                      <div className="font-mono text-[11px] text-slate-400">
+                        MC 1.21.4 - Fabric - 48 mods
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-brand-emerald/15 border border-brand-emerald/35 text-brand-emerald font-mono text-[11px] font-semibold">
+                      Ready
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="px-4 py-1.5 rounded-lg bg-brand-violet text-white text-xs font-semibold flex items-center gap-1.5">
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>Launch</span>
+                    </span>
+                    <span className="p-1.5 rounded-lg mcw-card text-slate-300">
+                      <FolderOpen className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="p-1.5 rounded-lg mcw-card text-slate-300">
+                      <Settings className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+
+                  {/* Floating Tabbed Panel */}
+                  <div className="rounded-xl mcw-panel p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                      <span className="px-2.5 py-1 rounded-full bg-brand-violet/20 border border-brand-violet text-white font-semibold">
+                        Mods (48)
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full text-slate-400">Worlds</span>
+                      <span className="px-2.5 py-1 rounded-full text-slate-400">Servers &amp; LAN</span>
+                      <span className="px-2.5 py-1 rounded-full text-slate-400">Shaders</span>
+                    </div>
+                    <div className="space-y-1.5 font-mono text-[11px] text-slate-300">
+                      <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-black border border-surface-border">
+                        <span>sodium-fabric-0.6.9+mc1.21.4.jar</span>
+                        <span className="text-brand-emerald">Enabled</span>
+                      </div>
+                      <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-black border border-surface-border">
+                        <span>fabric-api-0.119.2+1.21.4.jar</span>
+                        <span className="text-brand-emerald">Enabled</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
