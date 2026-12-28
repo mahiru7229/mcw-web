@@ -30,6 +30,28 @@ export function isNewer(tagA, tagB) {
   return pa.pre.localeCompare(pb.pre, undefined, { numeric: true }) > 0;
 }
 
+export function parseSizeMb(sizeLabelOrBytes) {
+  if (typeof sizeLabelOrBytes === 'number' && Number.isFinite(sizeLabelOrBytes) && sizeLabelOrBytes > 0) {
+    return sizeLabelOrBytes / (1024 * 1024);
+  }
+  const str = String(sizeLabelOrBytes || '').trim();
+  const match = str.match(/([\d.]+)\s*(KB|MB|GB)/i);
+  if (!match) return 0;
+  const value = parseFloat(match[1]);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  const unit = match[2].toUpperCase();
+  if (unit === 'GB') return value * 1024;
+  if (unit === 'KB') return value / 1024;
+  return value;
+}
+
+export function formatApproxCeilMb(sizeLabelOrBytes) {
+  const mb = parseSizeMb(sizeLabelOrBytes);
+  if (mb <= 0) return 0;
+  const oneDec = Number(mb.toFixed(1));
+  return Math.ceil(oneDec);
+}
+
 function formatSize(bytes) {
   if (!bytes || bytes <= 0) return null;
   const mb = bytes / (1024 * 1024);
@@ -82,12 +104,14 @@ function parseRustRelease(raw) {
     notes: String(raw.body || raw.notes || '').trim() || RUST_BASELINE.notes,
     windows: {
       filename: winName,
+      sizeBytes: Number(winAsset?.size) || 0,
       size: formatSize(winAsset?.size) || RUST_BASELINE.windows.size,
       cdnUrl: `https://mcw-download.pages.dev/releases/rust/${tag}/${winName}`,
       githubUrl: resolveGitHubUrl(winAsset, ghBase, tag, winName),
     },
     linux: {
       filename: linuxName,
+      sizeBytes: Number(linuxAsset?.size) || 0,
       size: formatSize(linuxAsset?.size) || RUST_BASELINE.linux.size,
       cdnUrl: `https://mcw-download.pages.dev/releases/rust/${tag}/${linuxName}`,
       githubUrl: resolveGitHubUrl(linuxAsset, ghBase, tag, linuxName),
@@ -116,12 +140,14 @@ function parsePythonRelease(raw) {
     htmlUrl: raw.html_url || `${ghBase}/tag/${tag}`,
     windows: {
       filename: winName,
+      sizeBytes: Number(winAsset?.size) || 0,
       size: formatSize(winAsset?.size) || PYTHON_BASELINE.windows.size,
       cdnUrl: `https://mcw-download.pages.dev/releases/${tag}/${winName}`,
       githubUrl: resolveGitHubUrl(winAsset, ghBase, tag, winName),
     },
     linux: {
       filename: linuxName,
+      sizeBytes: Number(linuxAsset?.size) || 0,
       size: formatSize(linuxAsset?.size) || PYTHON_BASELINE.linux.size,
       cdnUrl: `https://mcw-download.pages.dev/releases/${tag}/${linuxName}`,
       githubUrl: resolveGitHubUrl(linuxAsset, ghBase, tag, linuxName),
@@ -148,9 +174,9 @@ async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
 }
 
 export function useReleaseData() {
-  const [rustChannel, setRustChannel] = useState(RUST_BASELINE.prerelease ? 'pre' : 'stable');
-  const [rustStable, setRustStable] = useState(null);
-  const [rustPre, setRustPre] = useState(RUST_BASELINE);
+  const [rustChannel, setRustChannel] = useState('stable');
+  const [rustStable, setRustStable] = useState(RUST_BASELINE);
+  const [rustPre, setRustPre] = useState(null);
   const [pythonRelease, setPythonRelease] = useState(PYTHON_BASELINE);
   const [loading, setLoading] = useState(true);
 
@@ -170,7 +196,6 @@ export function useReleaseData() {
         }
       };
 
-      // 1. Unified Edge Catalog + direct edition manifests + GitHub failover
       const [catalog, rustGh, pyGh] = await Promise.all([
         fetchJsonWithTimeout(CATALOG_URL, 4200),
         fetchJsonWithTimeout(RUST_GH_URL, 4800),
@@ -184,7 +209,6 @@ export function useReleaseData() {
       mergeList(rustMap, rustGh);
       mergeList(pyMap, pyGh);
 
-      // Secondary CDN fallback if catalog failed
       if (rustMap.size === 0) {
         const rustCdn = await fetchJsonWithTimeout(RUST_CDN_URL, 4000);
         mergeList(rustMap, rustCdn?.releases);
@@ -205,20 +229,25 @@ export function useReleaseData() {
         const foundPre = rustSorted.find((r) => r.prerelease) || null;
 
         const parsedStable = foundStable ? parseRustRelease(foundStable) : null;
+        const effectiveStable =
+          parsedStable && !isNewer(RUST_BASELINE.version, parsedStable.version)
+            ? parsedStable
+            : RUST_BASELINE;
+
         const parsedPre =
-          foundPre && (!parsedStable || isNewer(foundPre.tag_name, parsedStable.version))
+          foundPre && isNewer(foundPre.tag_name, effectiveStable.version)
             ? parseRustRelease(foundPre)
             : null;
 
-        setRustStable(parsedStable);
+        setRustStable(effectiveStable);
         setRustPre(parsedPre);
-        setRustChannel(parsedStable ? 'stable' : 'pre');
+        setRustChannel('stable');
       }
 
       const pySorted = sortDesc(Array.from(pyMap.values()));
       if (pySorted.length > 0) {
         const foundPy = pySorted.find((r) => !r.prerelease) || pySorted[0];
-        if (foundPy) {
+        if (foundPy && !isNewer(PYTHON_BASELINE.version, foundPy.tag_name)) {
           setPythonRelease(parsePythonRelease(foundPy));
         }
       }
